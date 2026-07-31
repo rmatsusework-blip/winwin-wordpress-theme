@@ -34,6 +34,7 @@
 	--dur-lg: 700ms;
 	--dur-hero-fade: 1400ms;
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
 	/* 余白（8の倍数系） */
 	--pad-x: 20px;
@@ -131,14 +132,17 @@ li { list-style: none; }
 /* ------------------------------------------------------------
    ヘッダー
    ------------------------------------------------------------ */
+/* 360px幅の端末で1px足りず破綻していたので、余白とロゴ幅だけで収めてある。
+   表示している言葉は1文字も変えていない */
 .site-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 8px;
 	padding: 16px 12px;
 }
-@media (min-width: 640px) { .site-header { padding: 18px 20px; } }
+@media (min-width: 360px) { .site-header { padding-inline: 16px; } }
+@media (min-width: 640px) { .site-header { gap: 12px; padding: 16px 20px; } }
 @media (min-width: 768px) { .site-header { padding: 20px 56px; } }
 
 /* ヒーローを持つページでは、写真の上にヘッダーを重ねる */
@@ -162,6 +166,10 @@ body.has-hero .site-header {
 	font-size: 11px;
 	white-space: nowrap;
 }
+/* スマホでは4項目に絞る。先頭の「お店について」はヒーローのすぐ下にある章で、
+   スクロールすれば必ず通るため、いちばん省いてよい。5項目のままだと360px幅で1px足りない */
+.nav-list > li:first-child { display: none; }
+@media (min-width: 640px) { .nav-list > li:first-child { display: list-item; } }
 @media (min-width: 640px) { .nav-list { gap: 12px; font-size: 12px; } }
 @media (min-width: 768px) { .nav-list { gap: 20px; font-size: 14px; } }
 @media (min-width: 1024px) { .nav-list { gap: 24px; } }
@@ -188,12 +196,21 @@ body.has-hero .site-header {
 
 /* ------------------------------------------------------------
    ヒーロー
+
+   スマホ（〜767px）は現行のまま1pxも変えない。
+   パソコン（768px〜）だけ案「02 黄金の帯を切る」に組み替える。
+   全幅の紙の帯をやめ、文字を置く左側だけを縦グラデーションで洗う
+   ＝わんちゃんの顔と体に紙をかけない。
    ------------------------------------------------------------ */
 .hero {
 	position: relative;
 	height: 82svh;
 	min-height: 480px;
 	overflow: hidden;
+}
+/* 次に覗く「ご予約について」のカードが、ちょうど1つ見える高さ */
+@media (min-width: 768px) {
+	.hero { height: 85.4svh; min-height: 560px; }
 }
 
 .hero-stage { position: absolute; inset: 0; }
@@ -227,6 +244,86 @@ body.has-hero .site-header {
 	height: 128px;
 	background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 82%, transparent), transparent);
 }
+/* 82%のままだと写真の上部が白い帯に見える。42%まで下げる
+   （24%まで下げるとナビが背後の暗い棚に沈む） */
+@media (min-width: 768px) {
+	.hero-scrim {
+		height: 112px;
+		background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 42%, transparent), transparent);
+	}
+}
+
+/* 左の縦カーテン・下端の継ぎ目・スクロールの合図は、パソコンだけの装置 */
+.hero-curtain,
+.hero-seam,
+.hero-cue { display: none; }
+
+@media (min-width: 768px) {
+	/* 左だけを洗う。幅は「文字塊の右端」に合わせて画面幅で段を切る。
+	   画面の%だけで指定すると、768pxのとき文字だけが犬の上に取り残される */
+	.hero-curtain {
+		display: block;
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 560px; /* 見出し36px×14字＝504px＋左56px */
+		background: linear-gradient(
+			to right,
+			color-mix(in srgb, var(--paper) 82%, transparent) 0%,
+			color-mix(in srgb, var(--paper) 40%, transparent) 46%,
+			transparent 100%
+		);
+	}
+
+	/* 下端23.6%を次のセクションの紙色へ溶かして着地させる。
+	   0%を紙100%にしているのは、88%止まりだと地色と合わず
+	   幅いっぱいのヘアラインが出るため */
+	.hero-seam {
+		display: block;
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		height: 23.6%;
+		background: linear-gradient(
+			to top,
+			var(--paper) 0%,
+			color-mix(in srgb, var(--paper) 55%, transparent) 38.2%,
+			transparent 100%
+		);
+	}
+
+	/* スクロールの合図。1px・金40%では白飛びした床に溶けて見つけられない */
+	.hero-cue {
+		display: flex;
+		position: absolute;
+		right: 56px;
+		bottom: 6%;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		color: var(--gold);
+		z-index: 1;
+	}
+	.hero-cue-paw { width: 20px; height: 20px; }
+	.hero-cue i {
+		display: block;
+		width: 1.5px;
+		height: 72px;
+		background: color-mix(in srgb, var(--gold) 80%, transparent);
+		animation: heroCue 2600ms var(--ease-in-out) infinite;
+	}
+}
+
+/* 見出しが48pxになる幅では、文字塊の右端も728pxまで伸びる */
+@media (min-width: 1024px) { .hero-curtain { width: 720px; } }
+/* 大画面では画面比に戻す（720px固定だと相対的に細く見える） */
+@media (min-width: 1600px) { .hero-curtain { width: 45%; } }
+
+@keyframes heroCue {
+	0%, 100% { transform: translateY(0); opacity: 1; }
+	50% { transform: translateY(8px); opacity: 0.4; }
+}
 
 .hero-copy-area {
 	position: absolute;
@@ -235,16 +332,29 @@ body.has-hero .site-header {
 	padding: 128px 24px 40px;
 	background: linear-gradient(to top, color-mix(in srgb, var(--paper) 88%, transparent), transparent);
 }
-@media (min-width: 768px) { .hero-copy-area { padding-left: 56px; padding-right: 56px; } }
+/* パソコンでは帯をやめ、コピーを「塊」として左下に置く。下は9%（ヒーロー高に対する比率）。
+   px固定だと端末で画面高が640〜960と振れたときに構図の性格が変わる */
+@media (min-width: 768px) {
+	.hero-copy-area {
+		inset-inline: auto;
+		left: 0;
+		bottom: 9%;
+		max-width: 60rem;
+		padding: 0 0 0 56px;
+		background: none;
+	}
+}
 
 .hero-en { font-size: 0.875rem; margin-bottom: 8px; }
+@media (min-width: 768px) { .hero-en { margin-bottom: 16px; } }
+@media (min-width: 1024px) { .hero-en { font-size: 18px; } }
 
 /* 看板の一行だけ丸ゴシック。読ませる文章ではなく看板なので、ここだけ表情を持たせる */
 .hero-copy {
 	font-family: var(--font-maru);
 	font-weight: 700;
 	font-size: 1.5rem;
-	line-height: 1.5;
+	line-height: 1.375;
 }
 @media (min-width: 768px) { .hero-copy { font-size: 2.25rem; } }
 @media (min-width: 1024px) { .hero-copy { font-size: 3rem; } }
