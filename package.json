@@ -5,8 +5,8 @@
 	"description": "ドッグサロン Win-Win のWordPressオリジナルテーマと、その場で動かすための見本データ一式",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
-		"start": "wp-playground server --php 8.3 --wp latest --port 9400 --workers 4 --login --blueprint ./demo/blueprint.json --mount-dir ./winwin /wordpress/wp-content/themes/winwin --mount-dir ./demo /demo",
-		"fresh": "wp-playground server --php 8.3 --wp latest --port 9400 --workers 4 --login --blueprint ./demo/blueprint.json --mount-dir ./winwin /wordpress/wp-content/themes/winwin --mount-dir ./demo /demo"
+		"start": "wp-playground-cli server --php 8.3 --wp latest --port 9400 --workers 4 --login --blueprint ./demo/blueprint.json --mount-dir ./winwin /wordpress/wp-content/themes/winwin --mount-dir ./demo /demo",
+		"fresh": "wp-playground-cli server --php 8.3 --wp latest --port 9400 --workers 4 --login --blueprint ./demo/blueprint.json --mount-dir ./winwin /wordpress/wp-content/themes/winwin --mount-dir ./demo /demo"
 	},
 	"devDependencies": {
 		"@wp-playground/cli": "3.1.47"
