@@ -12,6 +12,23 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
+/*
+ * PCの散歩ルート。
+ * ヒーローを出て左の余白を下り、切れ目で右へ横断して外観写真の裏へ。
+ * 壁の写真の裏を抜けて、最後はアクセスの色面へ入っていく。
+ */
+winwin_paw_journey(
+	array(
+		array( 'sel' => '.hero', 'edge' => 'bottom', 'dy' => 30, 'x' => 10 ),
+		array( 'sel' => '[aria-label="お知らせ"]', 'edge' => 'bottom', 'dy' => -20, 'x' => 3 ),
+		array( 'sel' => '#about', 'edge' => 'top', 'dy' => 40, 'x' => 70 ),
+		array( 'sel' => '#about', 'edge' => 'middle', 'dy' => 0, 'x' => 82 ),
+		array( 'sel' => '#wall', 'edge' => 'top', 'dy' => -60, 'x' => 18 ),
+		array( 'sel' => '#wall', 'edge' => 'middle', 'dy' => 0, 'x' => 55 ),
+		array( 'sel' => '#access', 'edge' => 'top', 'dy' => -30, 'x' => 72 ),
+	)
+);
+
 get_template_part( 'template-parts/hero' );
 
 $winwin_news        = get_posts( array( 'posts_per_page' => 3 ) );
@@ -93,29 +110,19 @@ $winwin_booking     = winwin_store( 'booking_note' );
 	</div>
 </section>
 
-<div class="paw-divider" aria-hidden="true"><?php echo winwin_paw_trail(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+<?php winwin_paw_trail_block( 96, 10 ); ?>
 
 <section class="section" id="wall">
 	<?php winwin_section_title( 'SMILE WALL' ); ?>
 	<h2 class="lead">みんなの笑顔</h2>
 	<p class="muted lead-note">winwinで仕上がった、通ってくれているわんちゃんたち。</p>
 	<?php
-	$winwin_wall = winwin_get_items( 'winwin_smile', 7 );
-	if ( $winwin_wall ) :
-		?>
-		<ul class="smile-wall">
-			<?php foreach ( $winwin_wall as $winwin_index => $winwin_photo ) : ?>
-				<li class="smile-cell<?php echo 0 === $winwin_index ? ' smile-cell-large' : ''; ?>">
-					<?php winwin_thumbnail( $winwin_photo->ID, 'winwin-square', array( 'alt' => get_the_title( $winwin_photo ) ) ); ?>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-		<p class="btn-row center">
-			<?php winwin_button( get_post_type_archive_link( 'winwin_smile' ), 'みんなの笑顔をもっと見る', 'fill' ); ?>
-		</p>
-	<?php else : ?>
-		<p class="muted">写真は準備中です。</p>
-	<?php endif; ?>
+	// 7枚＝PC5列で「大きく貼った1枚＋小6枚」がちょうど2行に収まる。全部は/gallery/で。
+	winwin_smile_wall( winwin_get_items( 'winwin_smile', 7 ) );
+	?>
+	<p class="btn-row center">
+		<?php winwin_button( get_post_type_archive_link( 'winwin_smile' ), 'みんなの笑顔をもっと見る', 'fill' ); ?>
+	</p>
 </section>
 
 <section class="section section-warm" id="access">

@@ -194,6 +194,130 @@ function winwin_button( string $url, string $label, string $style = 'fill', bool
 	);
 }
 
+/* -------------------------------------------------------------------------
+ * 笑顔の壁
+ * 「お店の壁に貼られたプリント写真」＝白フチ・影・わずかな傾き。
+ * 傾きと位置のズレは番号から決めていて毎回同じになる（乱数だと再読み込みのたびに動いてしまう）。
+ * ---------------------------------------------------------------------- */
+
+/**
+ * 貼った手の揺らぎ。
+ *
+ * @param int $i 何枚目か.
+ * @return array{tilt: int, dx: int, dy: int}
+ */
+function winwin_wall_jitter( int $i ): array {
+	return array(
+		'tilt' => ( ( $i * 37 ) % 9 ) - 4,   // -4〜+4度.
+		'dx'   => ( ( $i * 53 ) % 17 ) - 8,  // -8〜+8px.
+		'dy'   => ( ( $i * 29 ) % 25 ) - 12, // -12〜+12px.
+	);
+}
+
+/**
+ * 壁を出す。
+ *
+ * @param WP_Post[] $photos 写真.
+ */
+function winwin_smile_wall( array $photos ): void {
+	if ( ! $photos ) {
+		echo '<p class="muted">写真は準備中です。</p>';
+		return;
+	}
+
+	echo '<div class="smile-wall">';
+	foreach ( $photos as $i => $photo ) {
+		$jitter  = winwin_wall_jitter( $i );
+		$big     = '1' === get_post_meta( $photo->ID, '_winwin_big', true );
+		$tape    = '1' === get_post_meta( $photo->ID, '_winwin_tape', true );
+		$caption = (string) get_post_meta( $photo->ID, '_winwin_caption', true );
+		$pos     = (string) get_post_meta( $photo->ID, '_winwin_pos', true );
+		$zoom    = (float) get_post_meta( $photo->ID, '_winwin_zoom', true );
+
+		$final = sprintf( 'rotate(%1$ddeg) translate(%2$dpx, %3$dpx)', $jitter['tilt'], $jitter['dx'], $jitter['dy'] );
+		// 現れる前は、少し下から。
+		$start = sprintf( 'rotate(%1$ddeg) translate(%2$dpx, %3$dpx)', $jitter['tilt'], $jitter['dx'], $jitter['dy'] + 16 );
+
+		$image_style = $pos ? 'object-position:' . esc_attr( $pos ) . ';' : '';
+		if ( $zoom > 1 ) {
+			$image_style .= sprintf(
+				'transform:scale(%1$s);transform-origin:%2$s;',
+				esc_attr( (string) $zoom ),
+				esc_attr( $pos ? $pos : '50% 50%' )
+			);
+		}
+
+		printf(
+			'<figure class="wall-item%1$s" data-wall-item data-final="%2$s" style="transform:%3$s">',
+			$big ? ' is-big' : '',
+			esc_attr( $final ),
+			esc_attr( $start )
+		);
+
+		echo '<div class="wall-photo">';
+		// 元の縦横比のまま渡し、枠に合わせる切り抜きはCSSに任せる。
+		// 正方形に焼いたものを4:3の枠に入れると、顔の位置の指定が効かなくなる。
+		winwin_thumbnail(
+			$photo->ID,
+			'large',
+			array(
+				'alt'   => get_the_title( $photo ),
+				'style' => $image_style,
+			)
+		);
+		echo '</div>';
+
+		if ( $tape ) {
+			printf(
+				'<span class="wall-tape" aria-hidden="true">%s</span>',
+				winwin_paw_mark() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 自前で組み立てたSVG.
+			);
+		}
+		if ( $caption ) {
+			printf( '<figcaption class="wall-name">%s</figcaption>', esc_html( $caption ) );
+		}
+
+		echo '</figure>';
+	}
+	echo '</div>';
+}
+
+/* -------------------------------------------------------------------------
+ * 足あと
+ * PCは本文の裏をわんちゃんが歩き回る（見え隠れする）。
+ * SPは画面が細く文章が全幅なので、セクションの切れ目だけを歩かせる。
+ * 実際の座標計算は assets/js/main.js 側で、実寸を測ってから敷く。
+ * ---------------------------------------------------------------------- */
+
+/**
+ * PC用の散歩ルートの層。
+ *
+ * ルートは「どの要素の、どのへんを、横何%で通るか」の通過点で指定する。
+ * 文章ブロックの上は通らないように通過点を置いてある。
+ *
+ * @param array $route 通過点の並び.
+ */
+function winwin_paw_journey( array $route ): void {
+	printf(
+		'<div class="paw-journey" data-paw-route="%s" aria-hidden="true"></div>',
+		esc_attr( (string) wp_json_encode( $route ) )
+	);
+}
+
+/**
+ * SP用の「切れ目の通り道」。
+ *
+ * @param int $height 帯の高さ.
+ * @param int $prints 歩数.
+ */
+function winwin_paw_trail_block( int $height = 96, int $prints = 10 ): void {
+	printf(
+		'<div class="paw-trail" data-prints="%1$d" style="height:%2$dpx" aria-hidden="true"></div>',
+		$prints,
+		$height
+	);
+}
+
 /**
  * 添付画像を出す。無ければ何も出さない（「画像がありません」の枠を作らない）。
  *

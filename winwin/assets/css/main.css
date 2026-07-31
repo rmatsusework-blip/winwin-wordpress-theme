@@ -301,9 +301,45 @@ body.has-hero .site-header {
 @media (min-width: 768px) { .ribbon-rule { display: block; } }
 .ribbon-paw { width: 16px; height: 16px; flex-shrink: 0; }
 
-/* セクションの切れ目を歩いていく足あと */
-.paw-divider { display: flex; justify-content: center; padding: 8px 0 24px; color: var(--sage-300); }
-.paw-divider svg { width: 160px; height: auto; }
+/* ------------------------------------------------------------
+   足あと
+   PC: 本文の裏をわんちゃんが歩き回る。写真・カード・地図が足あとを覆うので
+       「モノの裏を歩いて見え隠れする」ように見える。
+   SP: 画面が細く文章が全幅なので、セクションの切れ目だけを歩かせる。
+   ------------------------------------------------------------ */
+.site-main { position: relative; isolation: isolate; }
+
+.paw-journey {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: -1;          /* 本文の下・背景の上 */
+	pointer-events: none;
+}
+@media (min-width: 1024px) { .paw-journey { display: block; } }
+
+.paw-journey .paw {
+	position: absolute;
+	width: 40px;
+	height: 40px;
+	color: color-mix(in srgb, var(--gold) 45%, transparent);
+	opacity: 0;
+	transition: opacity 420ms var(--ease-out);
+}
+.paw-journey .paw.is-on { opacity: 1; }
+
+.paw-trail { position: relative; width: 100%; }
+@media (min-width: 1024px) { .paw-trail { display: none; } }
+
+.paw-trail .paw {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	color: color-mix(in srgb, var(--gold) 55%, transparent);
+	opacity: 0;
+	transition: opacity 420ms var(--ease-out);
+}
+.paw-trail .paw.is-on { opacity: 1; }
 
 /* ------------------------------------------------------------
    ボタン
@@ -402,40 +438,74 @@ body.has-hero .site-header {
 
 /* ------------------------------------------------------------
    笑顔の壁
+   「お店の壁に貼られたプリント写真」＝白フチ（四辺均等8px）・影・わずかな傾き。
+   多犬種×同じ白木の床＝この店で実際に仕上がった子たちの物証。
    ------------------------------------------------------------ */
 .smile-wall {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
-	gap: 12px;
+	gap: 16px;
+	/* items-start は必須。省くと行内の低いカードが引き伸ばされ「下だけ白あご」が出る */
+	align-items: start;
 }
-@media (min-width: 640px) { .smile-wall { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1024px) { .smile-wall { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+@media (min-width: 768px) { .smile-wall { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+@media (min-width: 1024px) { .smile-wall { grid-template-columns: repeat(5, 1fr); } }
 
-.smile-cell {
+.wall-item {
 	position: relative;
-	overflow: hidden;
-	border-radius: 12px;
-	aspect-ratio: 1 / 1;
-	box-shadow: 0 4px 16px rgba(64, 42, 29, 0.12);
+	margin: 0;
+	background: #fff;
+	padding: 8px;
+	box-shadow: 0 4px 16px rgba(64, 42, 29, 0.14);
+	opacity: 0;
+	transition:
+		opacity var(--dur-lg) var(--ease-out),
+		transform var(--dur-lg) var(--ease-out);
 }
-.smile-cell img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-lg) var(--ease-out); }
-.smile-cell:hover img { transform: scale(1.04); }
+.wall-item.is-on { opacity: 1; }
 
-/* 大判は2列2行ぶんを占める（同じ升目が続く単調さを崩す） */
-.smile-cell-large { grid-column: span 2; grid-row: span 2; }
+/* 壁の「顔」になる1枚だけ2枚分の大きさで貼る */
+.wall-item.is-big { grid-column: span 2; grid-row: span 2; }
 
-/* 全部並べる面では、大判があけた穴に後ろの写真を詰める（壁に隙間を作らない） */
-.smile-wall-full { grid-auto-flow: dense; }
+.wall-photo { position: relative; width: 100%; overflow: hidden; aspect-ratio: 4 / 3; }
+.wall-item.is-big .wall-photo { aspect-ratio: 1 / 1; }
+.wall-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 
-.smile-name {
+/* 金茶のテープ風アクセント（肉球の刻印つき） */
+.wall-tape {
 	position: absolute;
-	left: 8px;
-	bottom: 8px;
-	padding: 2px 10px;
+	top: -8px;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 20px;
+	transform: translateX(-50%) rotate(-3deg);
+	background: color-mix(in srgb, var(--gold) 82%, white);
+	opacity: 0.92;
+	color: var(--paper);
+}
+.wall-tape svg { width: 12px; height: 12px; }
+
+/* 看板犬の札 */
+.wall-name {
+	position: absolute;
+	left: 14px;
+	bottom: 14px;
+	padding: 2px 12px;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--paper) 88%, transparent);
-	color: var(--brown-ink);
-	font-size: 0.75rem;
+	background: var(--gold);
+	color: var(--paper);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.wall-since { display: block; text-align: right; font-size: 0.875rem; margin-top: 40px; }
+
+/* JavaScriptが動かない環境では、現れる演出を飛ばして最初から見せる */
+@media (scripting: none) {
+	.wall-item { opacity: 1; }
 }
 
 /* ------------------------------------------------------------
@@ -507,6 +577,7 @@ body.has-hero .site-header {
 @media (min-width: 768px) { .spa-photo { width: 40%; } }
 .spa-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .spa-text { flex: 1; }
+.spa-brand { font-size: 0.75rem; margin-bottom: 8px; }
 .spa-text h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: 12px; }
 .spa-price { font-family: var(--font-en); font-size: 1.5rem; color: var(--gold); margin-top: 16px; }
 

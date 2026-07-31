@@ -12,6 +12,26 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
+/*
+ * 料金の色面の中では見えないので、色面の下端（紙に溶ける帯）から現れて、
+ * スパの左右の余白を、記事の切れ目で渡りながら下っていく。
+ */
+winwin_paw_journey(
+	array(
+		array( 'sel' => '#menu', 'edge' => 'bottom', 'dy' => -50, 'x' => 72 ),
+		array( 'sel' => '#spa .spa-item:nth-child(1)', 'edge' => 'top', 'dy' => -30, 'x' => 13 ),
+		array( 'sel' => '#spa .spa-item:nth-child(1)', 'edge' => 'bottom', 'dy' => 0, 'x' => 14 ),
+		array( 'sel' => '#spa .spa-item:nth-child(2)', 'edge' => 'top', 'dy' => -10, 'x' => 85 ),
+		array( 'sel' => '#spa .spa-item:nth-child(2)', 'edge' => 'bottom', 'dy' => 0, 'x' => 86 ),
+		array( 'sel' => '#spa .spa-item:nth-child(3)', 'edge' => 'top', 'dy' => -10, 'x' => 14 ),
+		array( 'sel' => '#spa .spa-item:nth-child(3)', 'edge' => 'bottom', 'dy' => 0, 'x' => 13 ),
+		array( 'sel' => '#spa .spa-item:nth-child(4)', 'edge' => 'top', 'dy' => -10, 'x' => 86 ),
+		array( 'sel' => '#spa .spa-item:nth-child(4)', 'edge' => 'bottom', 'dy' => 0, 'x' => 85 ),
+		array( 'sel' => '#spa .spa-item:nth-child(5)', 'edge' => 'top', 'dy' => -10, 'x' => 14 ),
+		array( 'sel' => '#spa .spa-item:nth-child(5)', 'edge' => 'bottom', 'dy' => 20, 'x' => 8 ),
+	)
+);
+
 $winwin_prices = winwin_get_items( 'winwin_price' );
 $winwin_spa    = array();
 $winwin_care   = array();
@@ -89,7 +109,7 @@ $winwin_column = array( array_slice( $winwin_prices, 0, $winwin_half ), array_sl
 	</div>
 </section>
 
-<div class="paw-divider" aria-hidden="true"><?php echo winwin_paw_trail(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+<?php winwin_paw_trail_block( 140, 11 ); ?>
 
 <section class="section" id="spa">
 	<?php winwin_section_title( 'SPA' ); ?>
@@ -107,6 +127,10 @@ $winwin_column = array( array_slice( $winwin_prices, 0, $winwin_half ), array_sl
 							</div>
 						<?php endif; ?>
 						<div class="spa-text">
+							<?php $winwin_brand = (string) get_post_meta( $winwin_item->ID, '_winwin_brand', true ); ?>
+							<?php if ( $winwin_brand ) : ?>
+								<p class="en-label spa-brand"><?php echo esc_html( $winwin_brand ); ?></p>
+							<?php endif; ?>
 							<h3><?php echo esc_html( get_the_title( $winwin_item ) ); ?></h3>
 							<?php if ( $winwin_item->post_content ) : ?>
 								<div class="prose small"><?php echo wp_kses_post( wpautop( $winwin_item->post_content ) ); ?></div>

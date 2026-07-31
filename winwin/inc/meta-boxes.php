@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * 投稿タイプごとの入力項目。
  *
- * type: text（1行）／textarea（複数行）／date（日付）／select（選ぶ）
+ * type: text（1行）／textarea（複数行）／date（日付）／select（選ぶ）／checkbox（入／切）
  *
  * @return array<string, array<string, array>>
  */
@@ -35,6 +35,12 @@ function winwin_meta_fields(): array {
 			),
 		),
 		'winwin_option' => array(
+			'_winwin_brand' => array(
+				'label'  => '使っているブランド（任意）',
+				'type'   => 'text',
+				'hint'   => '例: BIOSHISU　／　ZOIC　　メニュー名の上に小さく出ます',
+				'column' => 'ブランド',
+			),
 			'_winwin_price' => array(
 				'label'  => '料金',
 				'type'   => 'text',
@@ -68,6 +74,35 @@ function winwin_meta_fields(): array {
 			'_winwin_personal'      => array(
 				'label' => '休日の過ごし方・好きなもの',
 				'type'  => 'textarea',
+			),
+		),
+		'winwin_smile'  => array(
+			'_winwin_caption' => array(
+				'label'  => '写真に添える札（任意）',
+				'type'   => 'text',
+				'hint'   => '例: 看板犬 エミカ　／　空にすると札は出ません',
+				'column' => '札',
+			),
+			'_winwin_big'     => array(
+				'label'  => '大きく貼る',
+				'type'   => 'checkbox',
+				'hint'   => '壁の「顔」になる1枚。2枚分の大きさで貼ります',
+				'column' => '大',
+			),
+			'_winwin_tape'    => array(
+				'label' => '金のテープを貼る',
+				'type'  => 'checkbox',
+				'hint'  => '3枚に1枚くらいが目安です。全部に貼るとうるさくなります',
+			),
+			'_winwin_pos'     => array(
+				'label' => '見せたい位置（任意）',
+				'type'  => 'text',
+				'hint'  => '顔が切れるときだけ。例: 50% 18%（左からの%、上からの%）',
+			),
+			'_winwin_zoom'    => array(
+				'label' => '拡大率（任意）',
+				'type'  => 'text',
+				'hint'  => '例: 1.2　空欄なら等倍',
 			),
 		),
 		'winwin_closed' => array(
@@ -183,6 +218,17 @@ function winwin_render_meta_box( WP_Post $post ): void {
 				);
 				break;
 
+			case 'checkbox':
+				// 値が来なかった＝外された、を区別するための控え.
+				printf( '<input type="hidden" name="%s" value="">', esc_attr( $key ) );
+				printf(
+					'<label><input type="checkbox" id="%1$s" name="%2$s" value="1"%3$s> する</label>',
+					esc_attr( $id ),
+					esc_attr( $key ),
+					checked( $value, '1', false )
+				);
+				break;
+
 			default:
 				printf(
 					'<input type="text" id="%1$s" name="%2$s" value="%3$s" class="widefat">',
@@ -240,6 +286,9 @@ function winwin_save_meta( int $post_id ): void {
 				// YYYY-MM-DD 以外は受け取らない。
 				$value = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $raw ) ? $raw : '';
 				break;
+			case 'checkbox':
+				$value = '1' === $raw ? '1' : '';
+				break;
 			default:
 				$value = sanitize_text_field( $raw );
 		}
@@ -289,6 +338,8 @@ function winwin_admin_columns(): void {
 				$value = (string) get_post_meta( $post_id, $column, true );
 				if ( 'select' === $fields[ $column ]['type'] ) {
 					$value = $fields[ $column ]['options'][ $value ] ?? '';
+				} elseif ( 'checkbox' === $fields[ $column ]['type'] ) {
+					$value = '1' === $value ? '○' : '';
 				}
 				echo $value ? esc_html( $value ) : '<span style="color:#a7aaad">—</span>';
 			},
