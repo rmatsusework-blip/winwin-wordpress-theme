@@ -1,0 +1,24 @@
+@charset "utf-8";
+
+/*
+ * 編集画面の見た目を、公開ページに近づける。
+ * 書きながら仕上がりが想像できるように、書体と行間と文字色だけを合わせる。
+ */
+.editor-styles-wrapper {
+	background: #FBFAF6;
+	color: #453A31;
+	font-family: "Noto Sans JP", sans-serif;
+	line-height: 1.9;
+}
+
+.editor-styles-wrapper h1,
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3 {
+	font-family: "Zen Kaku Gothic New", "Noto Sans JP", sans-serif;
+	font-feature-settings: "palt";
+	letter-spacing: 0.03em;
+	line-height: 1.4;
+	color: #402A1D;
+}
+
+.editor-styles-wrapper a { color: #546656; }

@@ -1,0 +1,18 @@
+/*
+Theme Name: winwin
+Theme URI: https://dogsalon-winwin.com/
+Author: maru（大阪・住吉のweb工房）
+Author URI: https://maru-sumiyoshi.com/
+Description: 大阪市住吉区のドッグサロン「Dog Salon Win-Win」のためのオリジナルテーマ。親テーマ・テーマ購入・ページビルダーを一切使わず、テンプレート階層と PHP から書き起こしています。料金表・お知らせ・休業日・スタッフ・笑顔の壁を、店のスタッフがスマートフォンの管理画面から更新できる構成です。
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 6.8
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: winwin
+Tags: custom-menu, custom-logo, featured-images, translation-ready, responsive-layout
+
+このファイルは WordPress にテーマを認識させるための宣言だけを持ちます。
+実際のスタイルは assets/css/main.css（inc/enqueue.php から読み込み）にあります。
+*/
