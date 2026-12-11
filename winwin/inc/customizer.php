@@ -45,7 +45,7 @@ function winwin_store_fields(): array {
 		),
 		'registration' => array(
 			'label'   => '動物取扱業の登録番号',
-			'default' => '第一種動物取扱業登録番号 1060030B',
+			'default' => '第一種動物取扱業登録番号 160030B',
 		),
 		'booking_note' => array(
 			'label'   => '受付状況のお知らせ',
